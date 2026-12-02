@@ -43,6 +43,17 @@ Từ bản 2.4.4 (anh Lộc chốt 2026-11-19) chia nhỏ thêm theo số từ a
 - Tính giờ và chấm giống hệt phần 100 cụm. Cả lượt tối đa: Nói 8 phút 28 giây, Gõ phím 19 phút 14 giây. 6 câu dài hơn 6 từ (7 và 9 từ, vd I have one older brother and one younger sister) tạm tính 7 giây khi nói; gõ câu dài nhất 26 giây.
 - "No problem" có ở cả 100 cụm và 96 câu; hai phần tính tiến độ riêng.
 
+
+## 79 câu giao tiếp, bài 4-5 (từ bản 2.5.0)
+
+- Dữ liệu: `cau79.js`, sinh từ `tai-lieu/79CAU_AV.xlsx` trong vault bằng `tools/build_cau79.py`. File có bài 4 (câu 1-37) và bài 5 (câu 38-79), chỉ có câu và nghĩa.
+- Trong app là phần riêng thứ ba dưới 96 câu, kiểm tra liền **1 lượt 79 câu**, không chia bài, tính giờ và chấm như 96 câu. Câu nối vào cuối `WORDS` (chỉ số 2119-2197), số lưu tiến độ là 16; tiến độ cũ không đổi.
+- Sửa lỗi gõ trong file để máy chấm đúng khi nói: câu 1 "It,s" thành "It's", câu 31 bỏ chữ "I" lặp, câu 37 "expect" thành "except" (nghĩa là ngoại trừ), câu 40 "It's" viết thường, câu 64 "beatiful" thành "beautiful". Bỏ dấu cách thừa trước "?" ở cả câu và nghĩa.
+- Không trùng câu nào với 96 câu và 100 cụm.
+
+## Bỏ gợi ý chữ cái đầu (bản 2.5.0)
+
+- Anh Lộc bảo bỏ (2026-12-02): không còn dòng gợi ý chữ đầu và số chữ cái (b _ _ _) khi kiểm tra, mục bật tắt trong Cài đặt cũng bỏ.
 ## Cách kiểm tra
 
 - Bấm vào cấp là vào kiểm tra luôn, một lượt hết cả cấp (thứ tự từ xáo mỗi lần).

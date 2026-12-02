@@ -3,11 +3,11 @@
 /* =========================================================
    1923 Từ - luyện nói từ vựng tiếng Anh
    Dữ liệu: words.js (WORDS = [en, ipa, vi, ví dụ, dịch ví dụ, nhóm gốc, bài])
-   và phrases.js (100 cụm từ giao tiếp), cau96.js (96 câu giao tiếp), cả hai nối vào cuối WORDS
+   và phrases.js (100 cụm từ giao tiếp), cau96.js (96 câu giao tiếp), cau79.js (79 câu giao tiếp), cả ba nối vào cuối WORDS
    Lưu tiến độ trong localStorage của từng máy.
    ========================================================= */
 
-const APP_VERSION = '2.4.4';
+const APP_VERSION = '2.5.0';
 const STORE_KEY = 'tu1923:v2';
 const OLD_STORE_KEY = 'tu1923:v1'; // cách chia 6 cấp cũ: chỉ lấy lại cài đặt
 /* 13 cấp (từ bản 2.4.4; trước đó 8 cấp). Cấp 1, 2 giữ đúng bài như file gốc.
@@ -93,6 +93,16 @@ LEVELS.push({
   items: CAU96_ITEMS, size: CAU96_ITEMS.length, lessonFrom: 0, lessonTo: 0,
   section: 'Câu giao tiếp', unit: 'câu', noun: 'câu', icon: '🗣️',
 });
+/* 79 câu giao tiếp, bài 4-5 (cau79.js): nối tiếp sau 96 câu (chỉ số 2119-2197), là phần riêng thứ ba (n = 16).
+   Kiểm tra liền 1 lượt 79 câu, không chia bài; tính giờ và chấm như 96 câu (chủ nhân thêm 2026-12-02). */
+WORD_SOURCES.push('Câu giao tiếp bài 4-5');
+const CAU79_ITEMS = CAU79.map((p) => WORDS.push([p[0], p[1], p[2], p[3], p[4], WORD_SOURCES.length - 1, 0]) - 1);
+LEVELS.push({
+  n: LEVELS.length + 1, name: '79 câu giao tiếp', short: 'Câu giao tiếp 79', part: 0, desc: 'Câu giao tiếp bài 4, 5: nhắc nhở, hỏi han, dị ứng, sức khỏe',
+  fileRef: 'kiểm tra 1 lượt, không chia bài', mixed: false, phrase: true, color: ['#f59e0b', '#b45309'],
+  items: CAU79_ITEMS, size: CAU79_ITEMS.length, lessonFrom: 0, lessonTo: 0,
+  section: 'Câu giao tiếp', unit: 'câu', noun: 'câu', icon: '💡',
+});
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 for (const lv of LEVELS) {
   lv.tag = lv.phrase ? lv.short : `Cấp ${lv.code}`;
@@ -108,7 +118,7 @@ const PHRASE_LEVELS = LEVELS.filter((lv) => lv.phrase);
    runs[cấp]: lượt kiểm tra đang dở của cấp đó (báo cáo lần 1, các lần kiểm tra lại, từ còn sai, bài đang làm dở).
    reports: báo cáo tổng hợp, mỗi lần hoàn thành một cấp là một dòng. Giữ lại kể cả khi lượt kiểm tra của cấp đã xóa. */
 const DEFAULT_SETTINGS = {
-  seconds: 3, accent: 'en-US', rate: 0.95, readVi: true, hint: true, mode: 'voice', autoNext: true, pushToTalk: true,
+  seconds: 3, accent: 'en-US', rate: 0.95, readVi: true, mode: 'voice', autoNext: true, pushToTalk: true,
 };
 const store = loadStore();
 function readJSON(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
@@ -345,7 +355,7 @@ const PHRASE_CANON = {};
 for (const g of [['to', 'two', 'too'], ['for', 'four'], ['no', 'know'], ['right', 'write'], ['by', 'buy', 'bye'], ['here', 'hear'],
   ['new', 'knew'], ['meet', 'meat'], ['see', 'sea'], ['red', 'read'], ['one', 'won', '1']]) for (const w of g) PHRASE_CANON[w] = g[0];
 const phraseKey = (s) => norm(s).split(' ').map((t) => CONTRACT[t] || t).join(' ').split(' ').map((t) => PHRASE_CANON[t] || t).join(' ');
-const PHRASE_KEYS = new Set([...PHRASES, ...CAU96].map((p) => norm(p[0])));
+const PHRASE_KEYS = new Set([...PHRASES, ...CAU96, ...CAU79].map((p) => norm(p[0])));
 function matchPhrase(target, transcripts) {
   const has = (heard, want) => ` ${heard} `.includes(` ${want} `) || heard.replace(/ /g, '') === want.replace(/ /g, '');
   const tk = phraseKey(target), syns = (SYN[norm(target)] || []).map(phraseKey);
@@ -617,7 +627,7 @@ SCREENS.home = () => {
     ${notice ? `<div style="margin-top:14px">${notice}</div>` : ''}
     <div class="section-title">${WORD_LEVELS.length} cấp độ · 1.923 từ</div>
     <div class="level-grid">${WORD_LEVELS.map(homeCard).join('')}</div>
-    <div class="section-title">Giao tiếp · ${PHRASE_LEVELS.map((lv) => `${lv.size} ${lv.noun}`).join(' và ')}</div>
+    <div class="section-title">Giao tiếp · ${PHRASE_LEVELS.map((lv) => `${lv.size} ${lv.noun}`).join(', ').replace(/, ([^,]*)$/, ' và $1')}</div>
     <div class="level-grid">${PHRASE_LEVELS.map(homeCard).join('')}</div>
   </div>`;
   app.querySelectorAll('[data-level]').forEach((b) => (b.onclick = () => {
@@ -674,10 +684,6 @@ function quickToggles() {
     <div class="toggle-row">
       <div class="t-main"><div class="t-title">Bấm nút mic để nói</div><div class="t-sub">Bật: mỗi từ bạn bấm nút mic rồi mới đếm giờ. Tắt: mic tự bật sau khi đọc nghĩa.</div></div>
       <label class="switch"><input type="checkbox" data-set="pushToTalk" ${S.pushToTalk ? 'checked' : ''}><span></span></label>
-    </div>
-    <div class="toggle-row">
-      <div class="t-main"><div class="t-title">Gợi ý chữ cái đầu</div><div class="t-sub">Hiện chữ đầu và số chữ cái, vd: b _ _ _</div></div>
-      <label class="switch"><input type="checkbox" data-set="hint" ${S.hint ? 'checked' : ''}><span></span></label>
     </div>
     <div class="toggle-row">
       <div class="t-main"><div class="t-title">Đọc to nghĩa tiếng Việt</div><div class="t-sub">${Voice.has('vi-VN') || !hasTTS ? 'Máy đọc nghĩa trước khi bạn nói' : 'Máy chưa có giọng tiếng Việt, có thể đọc không chuẩn'}</div></div>
@@ -758,7 +764,6 @@ SCREENS.test = () => {
         <button class="icon-btn" id="tSayVi" style="width:34px;height:34px;border-radius:10px" aria-label="Đọc lại nghĩa">${ICON.speaker.replace('<svg', '<svg style="width:17px;height:17px"')}</button>
       </div>
       <div class="q-vi" id="tVi"></div>
-      <div class="q-hint" id="tHint"></div>
       <div class="ring-wrap" id="tRing">
         <svg class="ring" viewBox="0 0 132 132"><circle class="ring-bg" cx="66" cy="66" r="56"/><circle class="ring-fg" id="tRingFg" cx="66" cy="66" r="56" stroke-dasharray="${ring}" stroke-dashoffset="0"/></svg>
         <div class="ring-center"><button class="mic" id="tMic" type="button" aria-label="Bấm để nói">${ICON.mic}</button></div>
@@ -839,14 +844,6 @@ function animateRing(ms) {
   };
   tick();
 }
-function hintFor(en) {
-  if (!S.hint) return '';
-  const words = en.replace(/[?!.,]/g, '').trim().split(/\s+/);
-  const one = (w) => [w[0], ...w.slice(1).replace(/[a-z]/gi, '_')].map(esc).join(' ');
-  // nhiều từ: mỗi từ một khối, xếp giữa thành hàng đều nhau, không xuống dòng giữa một từ
-  if (words.length > 1) return `<span class="hw-list">${words.map((w) => `<span class="hw">${one(w)}</span>`).join('')}</span><small class="hw-count">${words.length} từ</small>`;
-  return `${one(en)}<small>(${en.length} chữ)</small>`;
-}
 /* Tô đậm từ (hoặc cụm từ) trong câu ví dụ */
 function markInExample(w) {
   const ex = esc(w.ex);
@@ -906,7 +903,6 @@ async function runWord() {
   T.phase = 'prompt';
   updateTestHeader();
   $('#tVi').textContent = w.vi;
-  $('#tHint').innerHTML = hintFor(w.en);
   $('#tHeard').textContent = '';
   $('#tReveal').classList.add('hidden');
   $('#tActions').innerHTML = '';
@@ -1386,6 +1382,7 @@ SCREENS.help = () => {
         <li>1.923 từ chia thành <b>${WORD_LEVELS.length} cấp</b>, tên cấp là số từ của cấp đó, lấy đúng thứ tự từ trong file: ${WORD_LEVELS.map((lv) => `<b>${lv.code}</b> ${lv.short} (bài ${lv.lessonFrom}-${lv.lessonTo})`).join(', ')}. Cấp nào bắt đầu hoặc kết thúc giữa một bài thì bài đó chia cho hai cấp liền nhau.</li>
         <li>Phần <b>100 cụm từ giao tiếp</b> (Well done, Take care...) nằm dưới ${WORD_LEVELS.length} cấp: kiểm tra liền <b>1 lượt 100 cụm</b>, không chia bài. Chế độ Nói: tính theo số từ, 1-2 từ 3 giây (Me too), 3-4 từ 5 giây (Try your best), 5-6 từ 6 giây (Don't be mad at me), câu dài hơn 7 giây. Chế độ Gõ phím: 1-2 phím 3 giây, mỗi phím thêm cộng 0,5 giây (đếm chữ cái, dấu cách và dấu ').</li>
         <li>Phần <b>96 câu giao tiếp</b> (May I come in?, What do you mean?...) nằm dưới phần cụm từ: kiểm tra liền <b>1 lượt 96 câu</b>, không chia bài. Tính giờ và chấm giống phần 100 cụm (vd May I come in? 5 giây khi nói).</li>
+        <li>Phần <b>79 câu giao tiếp</b> (bài 4, 5 trong file, vd Take your time, Are you allergic to anything?) nằm dưới phần 96 câu: kiểm tra liền <b>1 lượt 79 câu</b>, không chia bài. Tính giờ và chấm giống phần 96 câu.</li>
         <li>Có <b>2 chế độ</b>: <b>Nói</b> và <b>Gõ phím</b>, chọn ở Cài đặt, mục "Trả lời bằng". Mỗi chế độ có tiến độ, từ sai và báo cáo riêng. Đang nói dở cấp 271 mà chuyển sang gõ phím thì cấp 271 bên gõ bắt đầu từ từ đầu (nếu bên gõ chưa làm), quay lại chế độ Nói vẫn làm tiếp chỗ đang dở.</li>
         <li>Bấm vào cấp là vào kiểm tra luôn, một lượt hết cả cấp. Chế độ Nói: thời gian làm bài tối đa = số từ × ${fmtSec(S.seconds)} giây (vd 240 từ = ${fmtLimit(240 * S.seconds)}). Chế độ Gõ phím: cộng thời gian gõ của từng từ. Đồng hồ chỉ chạy lúc bạn trả lời (chờ bấm mic, nói, gõ), không tính lúc máy đọc nghĩa và phát âm. Hết giờ thì từ chưa kịp làm tính là sai.</li>
         <li>Máy hiện và đọc nghĩa tiếng Việt. Bấm nút mic, bạn có <b>${fmtSec(S.seconds)} giây</b> để nói từ tiếng Anh, từ nào cũng vậy (đổi 1, 2, 2,5, 3 hoặc 4 giây ở Cài đặt). Quá giờ tính là sai. Máy tự chấm. Chế độ Gõ phím thì thời gian theo độ dài từ: từ 1-2 chữ cái (I, go) 3 giây, mỗi chữ cái thêm cộng 0,5 giây (cat 4 giây, family 5 giây, beautiful 7 giây, international 9 giây).</li>
