@@ -3,11 +3,11 @@
 /* =========================================================
    1923 Từ - luyện nói từ vựng tiếng Anh
    Dữ liệu: words.js (WORDS = [en, ipa, vi, ví dụ, dịch ví dụ, nhóm gốc, bài])
-   và phrases.js (100 cụm từ giao tiếp), cau96.js (96 câu giao tiếp), cau79.js (79 câu giao tiếp), cả ba nối vào cuối WORDS
+   và phrases.js (100 cụm từ giao tiếp), cau96.js (96 câu giao tiếp), cau79.js (79 câu giao tiếp), cau5000.js (các phần câu giao tiếp bài 6-17), tất cả nối vào cuối WORDS
    Lưu tiến độ trong localStorage của từng máy.
    ========================================================= */
 
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.6.0';
 const STORE_KEY = 'tu1923:v2';
 const OLD_STORE_KEY = 'tu1923:v1'; // cách chia 6 cấp cũ: chỉ lấy lại cài đặt
 /* 13 cấp (từ bản 2.4.4; trước đó 8 cấp). Cấp 1, 2 giữ đúng bài như file gốc.
@@ -100,8 +100,27 @@ const CAU79_ITEMS = CAU79.map((p) => WORDS.push([p[0], p[1], p[2], p[3], p[4], W
 LEVELS.push({
   n: LEVELS.length + 1, name: '79 câu giao tiếp', short: 'Câu giao tiếp 79', part: 0, desc: 'Câu giao tiếp bài 4, 5: nhắc nhở, hỏi han, dị ứng, sức khỏe',
   fileRef: 'kiểm tra 1 lượt, không chia bài', mixed: false, phrase: true, color: ['#f59e0b', '#b45309'],
-  items: CAU79_ITEMS, size: CAU79_ITEMS.length, lessonFrom: 0, lessonTo: 0,
+  items: CAU79_ITEMS, size: CAU79_ITEMS.length, lessonFrom: 4, lessonTo: 5,
   section: 'Câu giao tiếp', unit: 'câu', noun: 'câu', icon: '💡',
+});
+/* Các phần câu giao tiếp từ file "5000 câu AV giao tiếp" (cau5000.js), mỗi sheet một phần, đúng thứ tự trong file:
+   bài 6-7 84 câu, 8-9 80 câu, 10-11 68 câu, 12-13 73 câu, 14-15 60 câu, 16-17 69 câu (chủ nhân thêm 2026-12-19).
+   Nối tiếp sau 79 câu (chỉ số từ 2198), n = 17-22. Mỗi phần kiểm tra liền 1 lượt, không chia bài; tính giờ và chấm như 79 câu. */
+const CAU5000_STYLE = [
+  ['#ef4444', '#b91c1c', '🧭'], ['#8b5cf6', '#6d28d9', '☕'], ['#ec4899', '#be185d', '📞'],
+  ['#22c55e', '#15803d', '🏡'], ['#3b82f6', '#1d4ed8', '🎂'], ['#f97316', '#c2410c', '🛍️'],
+];
+CAU5000.forEach((part, k) => {
+  const from = part.lessons[0], to = part.lessons[part.lessons.length - 1];
+  WORD_SOURCES.push(`Câu giao tiếp bài ${from}-${to}`);
+  const items = part.items.map((p) => WORDS.push([p[0], p[1], p[2], p[3], p[4], WORD_SOURCES.length - 1, 0]) - 1);
+  const [c1, c2, icon] = CAU5000_STYLE[k % CAU5000_STYLE.length];
+  LEVELS.push({
+    n: LEVELS.length + 1, name: `${items.length} câu giao tiếp`, short: `Câu giao tiếp ${items.length}`, part: 0, desc: `Câu giao tiếp bài ${from}, ${to}`,
+    fileRef: 'kiểm tra 1 lượt, không chia bài', mixed: false, phrase: true, color: [c1, c2],
+    items, size: items.length, lessonFrom: from, lessonTo: to,
+    section: 'Câu giao tiếp', unit: 'câu', noun: 'câu', icon,
+  });
 });
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 for (const lv of LEVELS) {
@@ -112,6 +131,8 @@ for (const lv of LEVELS) {
 }
 const WORD_LEVELS = LEVELS.filter((lv) => !lv.phrase);
 const PHRASE_LEVELS = LEVELS.filter((lv) => lv.phrase);
+const PHRASE_TOTALS = ['cụm từ', 'câu'].map((noun) => [noun, PHRASE_LEVELS.filter((lv) => lv.noun === noun).reduce((a, lv) => a + lv.size, 0)])
+  .filter(([, k]) => k).map(([noun, k]) => `${k} ${noun}`).join(' và ');
 
 /* ---------------- lưu trữ ----------------
    Hai chế độ Nói và Gõ phím là hai "sổ" riêng: books.voice và books.type, mỗi sổ có runs và reports của mình.
@@ -350,12 +371,17 @@ const SYN = {};
 const CONTRACT = {
   "i'm": 'i am', "don't": 'do not', "won't": 'will not', "it's": 'it is', "that's": 'that is', "what's": 'what is',
   "let's": 'let us', "can't": 'can not', cannot: 'can not', "you're": 'you are', okay: 'ok',
+  "i'll": 'i will', "i've": 'i have', "i'd": 'i would', "he's": 'he is', "she's": 'she is', "we're": 'we are', "they're": 'they are',
+  "there's": 'there is', "here's": 'here is', "where's": 'where is', "who's": 'who is', "how's": 'how is', "everything's": 'everything is',
+  "isn't": 'is not', "didn't": 'did not', "doesn't": 'does not', "haven't": 'have not', "couldn't": 'could not', "you'll": 'you will',
+  wanna: 'want to', gonna: 'going to', everyday: 'every day',
 };
 const PHRASE_CANON = {};
-for (const g of [['to', 'two', 'too'], ['for', 'four'], ['no', 'know'], ['right', 'write'], ['by', 'buy', 'bye'], ['here', 'hear'],
-  ['new', 'knew'], ['meet', 'meat'], ['see', 'sea'], ['red', 'read'], ['one', 'won', '1']]) for (const w of g) PHRASE_CANON[w] = g[0];
-const phraseKey = (s) => norm(s).split(' ').map((t) => CONTRACT[t] || t).join(' ').split(' ').map((t) => PHRASE_CANON[t] || t).join(' ');
-const PHRASE_KEYS = new Set([...PHRASES, ...CAU96, ...CAU79].map((p) => norm(p[0])));
+for (const g of [['to', 'two', 'too', '2'], ['for', 'four', '4'], ['no', 'know'], ['right', 'write'], ['by', 'buy', 'bye'], ['here', 'hear'],
+  ['new', 'knew'], ['meet', 'meat'], ['see', 'sea'], ['red', 'read'], ['one', 'won', '1'], ['three', '3'], ['five', '5'], ['six', '6'],
+  ['seven', '7'], ['eight', '8'], ['nine', '9'], ['ten', '10'], ['eleven', '11'], ['twelve', '12'], ['tenth', '10th'], ['kilometers', 'km']]) for (const w of g) PHRASE_CANON[w] = g[0];
+const phraseKey = (s) => norm(s).replace(/\b([ap]) m\b/g, '$1m').split(' ').map((t) => CONTRACT[t] || t).join(' ').split(' ').map((t) => PHRASE_CANON[t] || t).join(' ');
+const PHRASE_KEYS = new Set([...PHRASES, ...CAU96, ...CAU79, ...CAU5000.flatMap((part) => part.items)].map((p) => norm(p[0])));
 function matchPhrase(target, transcripts) {
   const has = (heard, want) => ` ${heard} `.includes(` ${want} `) || heard.replace(/ /g, '') === want.replace(/ /g, '');
   const tk = phraseKey(target), syns = (SYN[norm(target)] || []).map(phraseKey);
@@ -627,7 +653,7 @@ SCREENS.home = () => {
     ${notice ? `<div style="margin-top:14px">${notice}</div>` : ''}
     <div class="section-title">${WORD_LEVELS.length} cấp độ · 1.923 từ</div>
     <div class="level-grid">${WORD_LEVELS.map(homeCard).join('')}</div>
-    <div class="section-title">Giao tiếp · ${PHRASE_LEVELS.map((lv) => `${lv.size} ${lv.noun}`).join(', ').replace(/, ([^,]*)$/, ' và $1')}</div>
+    <div class="section-title">Giao tiếp · ${PHRASE_LEVELS.length} phần · ${PHRASE_TOTALS}</div>
     <div class="level-grid">${PHRASE_LEVELS.map(homeCard).join('')}</div>
   </div>`;
   app.querySelectorAll('[data-level]').forEach((b) => (b.onclick = () => {
@@ -646,7 +672,7 @@ function homeCard(lv) {
   const run = B.runs[lv.n];
   const st = levelStatus(lv, run, B);
   const name = lv.phrase ? lv.name : `Cấp ${lv.code} · ${lv.short}`;
-  const meta = lv.phrase ? `${lv.size} ${lv.unit} · 1 lượt` : `${lv.size} từ · ${lv.mixed ? 'trộn ' : ''}bài ${lv.lessonFrom}-${lv.lessonTo}`;
+  const meta = lv.phrase ? `${lv.size} ${lv.unit}${lv.lessonFrom ? ` · bài ${lv.lessonFrom}-${lv.lessonTo}` : ''} · 1 lượt` : `${lv.size} từ · ${lv.mixed ? 'trộn ' : ''}bài ${lv.lessonFrom}-${lv.lessonTo}`;
   const done = run && run.first ? pct(lv.size - run.pending.length, lv.size) : 0;
   return `<button class="level-card" data-level="${lv.n}">
     ${levelBadge(lv)}
@@ -1383,6 +1409,7 @@ SCREENS.help = () => {
         <li>Phần <b>100 cụm từ giao tiếp</b> (Well done, Take care...) nằm dưới ${WORD_LEVELS.length} cấp: kiểm tra liền <b>1 lượt 100 cụm</b>, không chia bài. Chế độ Nói: tính theo số từ, 1-2 từ 3 giây (Me too), 3-4 từ 5 giây (Try your best), 5-6 từ 6 giây (Don't be mad at me), câu dài hơn 7 giây. Chế độ Gõ phím: 1-2 phím 3 giây, mỗi phím thêm cộng 0,5 giây (đếm chữ cái, dấu cách và dấu ').</li>
         <li>Phần <b>96 câu giao tiếp</b> (May I come in?, What do you mean?...) nằm dưới phần cụm từ: kiểm tra liền <b>1 lượt 96 câu</b>, không chia bài. Tính giờ và chấm giống phần 100 cụm (vd May I come in? 5 giây khi nói).</li>
         <li>Phần <b>79 câu giao tiếp</b> (bài 4, 5 trong file, vd Take your time, Are you allergic to anything?) nằm dưới phần 96 câu: kiểm tra liền <b>1 lượt 79 câu</b>, không chia bài. Tính giờ và chấm giống phần 96 câu.</li>
+        <li>Tiếp theo là các phần câu giao tiếp lấy từ file 5000 câu, mỗi phần là 2 bài trong file: ${PHRASE_LEVELS.filter((lv) => lv.lessonFrom > 5).map((lv) => `<b>${lv.size} câu</b> (bài ${lv.lessonFrom}-${lv.lessonTo})`).join(', ')}. Mỗi phần kiểm tra liền 1 lượt, tính giờ và chấm giống phần 96 câu. Khi nói, dạng viết tắt và viết đủ đều được (I'll = I will), số nói ra máy ghi bằng chữ hay bằng số đều được (ten = 10).</li>
         <li>Có <b>2 chế độ</b>: <b>Nói</b> và <b>Gõ phím</b>, chọn ở Cài đặt, mục "Trả lời bằng". Mỗi chế độ có tiến độ, từ sai và báo cáo riêng. Đang nói dở cấp 271 mà chuyển sang gõ phím thì cấp 271 bên gõ bắt đầu từ từ đầu (nếu bên gõ chưa làm), quay lại chế độ Nói vẫn làm tiếp chỗ đang dở.</li>
         <li>Bấm vào cấp là vào kiểm tra luôn, một lượt hết cả cấp. Chế độ Nói: thời gian làm bài tối đa = số từ × ${fmtSec(S.seconds)} giây (vd 240 từ = ${fmtLimit(240 * S.seconds)}). Chế độ Gõ phím: cộng thời gian gõ của từng từ. Đồng hồ chỉ chạy lúc bạn trả lời (chờ bấm mic, nói, gõ), không tính lúc máy đọc nghĩa và phát âm. Hết giờ thì từ chưa kịp làm tính là sai.</li>
         <li>Máy hiện và đọc nghĩa tiếng Việt. Bấm nút mic, bạn có <b>${fmtSec(S.seconds)} giây</b> để nói từ tiếng Anh, từ nào cũng vậy (đổi 1, 2, 2,5, 3 hoặc 4 giây ở Cài đặt). Quá giờ tính là sai. Máy tự chấm. Chế độ Gõ phím thì thời gian theo độ dài từ: từ 1-2 chữ cái (I, go) 3 giây, mỗi chữ cái thêm cộng 0,5 giây (cat 4 giây, family 5 giây, beautiful 7 giây, international 9 giây).</li>

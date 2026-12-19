@@ -51,6 +51,15 @@ Từ bản 2.4.4 (anh Lộc chốt 2026-11-19) chia nhỏ thêm theo số từ a
 - Sửa lỗi gõ trong file để máy chấm đúng khi nói: câu 1 "It,s" thành "It's", câu 31 bỏ chữ "I" lặp, câu 37 "expect" thành "except" (nghĩa là ngoại trừ), câu 40 "It's" viết thường, câu 64 "beatiful" thành "beautiful". Bỏ dấu cách thừa trước "?" ở cả câu và nghĩa.
 - Không trùng câu nào với 96 câu và 100 cụm.
 
+## Câu giao tiếp bài 6-17 từ file 5000 câu (từ bản 2.6.0)
+
+- Dữ liệu: `cau5000.js`, sinh từ `tai-lieu/5000 câu AV giao tiếp.xlsx` trong vault bằng `tools/build_cau5000.py`. Mỗi sheet của file là một phần trong app, đúng thứ tự: bài 6-7 84 câu, 8-9 80 câu, 10-11 68 câu, 12-13 73 câu, 14-15 60 câu, 16-17 69 câu (434 câu). File sau này có thêm sheet thì chạy lại script là app tự có thêm phần.
+- Mỗi phần kiểm tra liền **1 lượt**, không chia bài, tính giờ và chấm như 96 câu. Câu nối vào cuối `WORDS` từ chỉ số 2198, số lưu tiến độ là 17-22; tiến độ cũ không đổi. Thẻ ở trang chủ ghi thêm "bài x-y" (79 câu cũng ghi bài 4-5).
+- Sửa lỗi gõ trong câu tiếng Anh: "practice everyday" thành "every day", "with with", "Here's is" thành "Here's", "coffe", "My best friends is" thành "friend", "I were" thành "I was", "yoủ" thành "your", "I have living room" thêm "a".
+- Sửa nghĩa tiếng Việt: "không tưởng" thành "không tin tưởng", "rãnh rỗi" thành "rảnh rỗi", "Thích uống" thành "Thức uống", "bình tính" thành "bình tĩnh"; hai câu dịch lệch: "What's the date today?" là "Hôm nay là ngày mấy?" (file ghi thứ mấy), "I'd like you to meet my friend" là "Tôi muốn bạn gặp bạn của tôi" (file ghi tôi muốn gặp bạn của tôi).
+- Chấm câu nói chặt như cũ nhưng nhận thêm: viết tắt và viết đủ (I'll = I will, There's = There is, wanna = want to...), số đọc ra máy ghi bằng chữ hay số đều được (ten = 10, two = 2), 8 a.m = 8 am, kilometers = km.
+- Không trùng câu nào với nhau và với 100 cụm, 96 câu, 79 câu.
+
 ## Bỏ gợi ý chữ cái đầu (bản 2.5.0)
 
 - Anh Lộc bảo bỏ (2026-12-02): không còn dòng gợi ý chữ đầu và số chữ cái (b _ _ _) khi kiểm tra, mục bật tắt trong Cài đặt cũng bỏ.
@@ -70,6 +79,7 @@ Từ bản 2.4.4 (anh Lộc chốt 2026-11-19) chia nhỏ thêm theo số từ a
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
 - `words.js`: dữ liệu 1.923 từ (từ, phiên âm, nghĩa, câu ví dụ). Sinh từ file Excel bằng `tools/dump_xlsx.py` + `tools/build_words.py`.
 - `phrases.js`: 100 cụm từ giao tiếp, sinh bằng `tools/build_phrases.py`.
+- `cau96.js`, `cau79.js`, `cau5000.js`: các phần câu giao tiếp, sinh bằng `tools/build_cau96.py`, `tools/build_cau79.py`, `tools/build_cau5000.py`.
 - `manifest.webmanifest`, `sw.js`, `icons/`: phần PWA (cài lên máy, mở được khi mất mạng).
 
 ## Chạy thử trên máy
